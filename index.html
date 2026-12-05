@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Talking-head avatars</title>
+<meta name="description" content="AI talking-head avatars: presenters, an in-app avatar and multi-speaker dialogue, lip-synced to voice.">
+<meta property="og:title" content="Talking-head avatars">
+<meta property="og:description" content="AI talking-head avatars: presenters, an in-app avatar and multi-speaker dialogue, lip-synced to voice.">
+<meta property="og:image" content="https://waxwingfactor.github.io/bankruptcy-presenter-samples/media/know-your-options-poster.jpg?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FEF198; --blue: #0048F0; --navy: #0E1E40; --sky: #C0D2F0;
+    --g: 16px;                       /* gap between tiles */
+    --hmax: min(72vh, 640px);        /* tallest a 9:16 frame may get on desktop */
+    --c: 54px;                       /* caption height under each frame */
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--yellow); color: var(--navy); font: 400 15px/1.5 Inter, system-ui, sans-serif; }
+  main { width: min(1160px, 100% - 40px); margin: 0 auto; padding: clamp(36px, 7vh, 72px) 0 clamp(48px, 8vh, 80px); }
+
+  header { text-align: center; margin-bottom: clamp(28px, 5vh, 48px); }
+  h1, h2 { font-family: "Archivo Black", Impact, sans-serif; font-weight: 400; text-transform: uppercase; color: var(--blue); margin: 0; letter-spacing: .01em; }
+  h1 { font-size: clamp(40px, 7vw, 76px); line-height: .95; }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+  nav a { color: var(--navy); text-decoration: none; font-weight: 600; font-size: 14px; padding: 7px 15px; background: #fff; border: 2px solid var(--blue); border-radius: 999px; transition: background .15s, color .15s; }
+  nav a:hover, nav a:focus-visible { background: var(--blue); color: #fff; }
+
+  section { padding-top: clamp(36px, 6vh, 56px); scroll-margin-top: 8px; }
+  h2 { font-size: clamp(22px, 3vw, 30px); margin-bottom: 18px; text-align: center; }
+
+  /* Every frame has its video's exact aspect ratio, so object-fit: contain never letterboxes. */
+  .tile { margin: 0; min-width: 0; }
+  .frame { position: relative; aspect-ratio: var(--ar); background: var(--navy); border-radius: 14px; overflow: hidden;
+           box-shadow: 0 16px 36px rgba(14, 30, 64, .2); }
+  .frame video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
+  video:fullscreen, video:-webkit-full-screen { object-fit: contain; width: 100%; height: 100%; max-width: none; border-radius: 0; }
+  .w { --ar: 16 / 9; --r: 1.7778; }
+  .t { --ar: 9 / 16; --r: .5625; }
+
+  .tile figcaption { height: var(--c); padding: 10px 2px 0; overflow: hidden; white-space: nowrap; }
+  .tile figcaption b, .tile figcaption span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .tile figcaption b { font-weight: 600; font-size: 15px; line-height: 21px; }
+  .tile figcaption span { font-size: 13px; line-height: 19px; opacity: .72; }
+
+  /* The whole frame is the play button; the visible icon sits in a corner, clear of faces and on-poster titles. */
+  .play { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; background: none; cursor: pointer; transition: background .15s; }
+  .play::before { content: ""; position: absolute; right: 14px; bottom: 14px; width: 50px; height: 50px; border-radius: 50%;
+                  background: var(--yellow); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); transition: transform .15s; }
+  .play::after { content: ""; position: absolute; right: 30px; bottom: 30px; border-style: solid; border-width: 9px 0 9px 15px;
+                 border-color: transparent transparent transparent var(--blue); }
+  .play:hover { background: rgba(14, 30, 64, .12); }
+  .play:hover::before, .play:focus-visible::before { transform: scale(1.1); }
+  .play:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 14px; }
+  .tile.started .play { display: none; }
+
+  /* Justified rows: each tile grows by its aspect ratio, so every tile in a row ends at the same height. */
+  section { width: min(100%, var(--maxw, 100%)); margin: 0 auto; }
+  section.ww { --maxw: 1000px; }
+  .layout { display: flex; gap: var(--g); align-items: flex-start; }
+  .row > .tile { flex: var(--r) 1 0; }
+  .sub { margin: 14px 0 0; font-size: 16px; opacity: .8; }
+
+  @media (max-width: 720px) {
+    :root { --hmax: 78svh; }
+    section { width: 100%; }
+    .layout { flex-direction: column; align-items: center; }
+    .layout > .tile, .layout > .stack { width: 100%; flex: none; }
+    .layout > .tile.t { width: min(100%, calc(var(--hmax) * 9 / 16)); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Talking heads</h1>
+    <p class="sub">AI presenters and avatars, lip-synced to voice</p>
+    <nav>
+      <a href="#presenters">Presenters</a>
+      <a href="#app-avatar">In-app avatar</a>
+      <a href="#dialogue">Dialogue</a>
+    </nav>
+  </header>
+
+  <section id="presenters" class="ww">
+    <h2>Presenters</h2>
+    <div class="layout row">
+      <figure class="tile w">
+        <div class="frame"><video playsinline controls preload="none" poster="https://waxwingfactor.github.io/bankruptcy-presenter-samples/media/know-your-options-poster.jpg?v=3"><source src="https://waxwingfactor.github.io/bankruptcy-presenter-samples/media/know-your-options-16x9.mp4" type="video/mp4"></video></div>
+        <figcaption><b>Know your options</b><span>Presenter to camera · 29 s</span></figcaption>
+      </figure>
+      <figure class="tile w">
+        <div class="frame"><video playsinline controls preload="none" poster="https://waxwingfactor.github.io/bankruptcy-presenter-samples/media/fresh-start-poster.jpg?v=3"><source src="https://waxwingfactor.github.io/bankruptcy-presenter-samples/media/fresh-start-16x9.mp4" type="video/mp4"></video></div>
+        <figcaption><b>Fresh start</b><span>Presenter to camera · 28 s</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="app-avatar">
+    <h2>In-app avatar</h2>
+    <div class="layout row">
+      <figure class="tile t">
+        <div class="frame"><video playsinline controls preload="none" poster="https://waxwingfactor.github.io/avatar-launch-video-sample/media/hearth-9x16-v3-poster.jpg"><source src="https://waxwingfactor.github.io/avatar-launch-video-sample/media/hearth-9x16-v3.mp4" type="video/mp4"></video></div>
+        <figcaption><b>Hearth</b><span>Avatar answers a user · 9:16 · 24 s</span></figcaption>
+      </figure>
+      <figure class="tile w">
+        <div class="frame"><video playsinline controls preload="none" poster="https://waxwingfactor.github.io/avatar-launch-video-sample/media/hearth-16x9-v3-poster.jpg"><source src="https://waxwingfactor.github.io/avatar-launch-video-sample/media/hearth-16x9-v3.mp4" type="video/mp4"></video></div>
+        <figcaption><b>Hearth</b><span>Same scene, web cut · 16:9 · 24 s</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="dialogue">
+    <h2>Dialogue</h2>
+    <div class="layout row">
+      <figure class="tile w">
+        <div class="frame"><video playsinline controls preload="none" poster="https://waxwingfactor.github.io/ask-callie-sample/media/callie-opening-poster.jpg"><source src="https://waxwingfactor.github.io/ask-callie-sample/media/callie-opening-16x9.mp4" type="video/mp4"></video></div>
+        <figcaption><b>Ask Callie</b><span>Four speakers in one boardroom · 16:9 · 29 s</span></figcaption>
+      </figure>
+      <figure class="tile t">
+        <div class="frame"><video playsinline controls preload="none" poster="https://waxwingfactor.github.io/ask-callie-sample/media/callie-opening-9x16-poster.jpg"><source src="https://waxwingfactor.github.io/ask-callie-sample/media/callie-opening-9x16.mp4" type="video/mp4"></video></div>
+        <figcaption><b>Ask Callie</b><span>Social cut · 9:16 · 29 s</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // Clean posters until a film is started: hide native controls, add one play button per tile.
+  const videos = [...document.querySelectorAll('.tile video')];
+  for (const v of videos) {
+    const tile = v.closest('.tile');
+    v.controls = false;
+    const btn = document.createElement('button');
+    btn.className = 'play';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Play ' + tile.querySelector('figcaption b').textContent);
+    btn.addEventListener('click', () => { v.controls = true; v.play(); });
+    v.parentElement.append(btn);
+    v.addEventListener('play', () => {
+      tile.classList.add('started');
+      v.controls = true;
+      for (const o of videos) if (o !== v && !o.paused) o.pause();   // one film at a time
+    });
+  }
+</script>
+</body>
+</html>

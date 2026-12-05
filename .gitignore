@@ -1,0 +1,5 @@
+# Allow-list: only the page is public; every video embeds from its original repo.
+*
+!.gitignore
+!.nojekyll
+!index.html
